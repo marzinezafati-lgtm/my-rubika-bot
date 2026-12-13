@@ -5,7 +5,7 @@ import time
 
 # --- تنظیمات اصلی ---
 # توکن خودت را اینجا قرار بده
-RUBIKA_TOKEN = "YOUR_RUBIKA_TOKEN_HERE" 
+RUBIKA_TOKEN = "DBIHJI0RKSCDDDPOKUSRPMURYLPJBELYJGSLCNFIONUACMOEVGDYYPTAJZGUCAMH" 
 # آدرس پایه API (باید مطابق با مستندات روبیکا باشد)
 BASE_URL = f"https://api.rubika.ir/bot{RUBIKA_TOKEN}" 
 
