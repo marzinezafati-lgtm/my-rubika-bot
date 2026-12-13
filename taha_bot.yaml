@@ -1,0 +1,71 @@
+import urllib.request
+import urllib.parse
+import json
+import time
+
+# --- تنظیمات اصلی ---
+# توکن خودت را اینجا قرار بده
+RUBIKA_TOKEN = "YOUR_RUBIKA_TOKEN_HERE" 
+# آدرس پایه API (باید مطابق با مستندات روبیکا باشد)
+BASE_URL = f"https://api.rubika.ir/bot{RUBIKA_TOKEN}" 
+
+def send_message(chat_id, text):
+    """ارسال پیام ساده با استفاده از urllib"""
+    url = f"{BASE_URL}/sendMessage"
+    data = urllib.parse.urlencode({
+        "chat_id": chat_id,
+        "text": text
+    }).encode("utf-8")
+    
+    try:
+        req = urllib.request.Request(url, data=data)
+        with urllib.request.urlopen(req) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except Exception as e:
+        print(f"خطا در ارسال پیام: {e}")
+        return None
+
+def get_updates(offset=None):
+    """دریافت آپدیت‌های جدید (شبیه getUpdates تلگرام)"""
+    url = f"{BASE_URL}/getUpdates"
+    params = urllib.parse.urlencode({"offset": offset} if offset else {})
+    
+    try:
+        req = urllib.request.Request(f"{url}?{params}")
+        with urllib.request.urlopen(req) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except Exception as e:
+        print(f"خطا در دریافت آپدیت: {e}")
+        return None
+
+def handle_update(update):
+    """منطق پاسخگویی ربات"""
+    if "message" in update:
+        chat_id = update["message"]["chat"]["id"]
+        text = update["message"].get("text", "")
+
+        if text == "/start":
+            send_message(chat_id, "سلام آقا طاها! من ربات روبیکای شما هستم. 😊")
+        elif text == "سلام":
+            send_message(chat_id, "سلام! چطور می‌تونم کمکت کنم؟")
+        else:
+            send_message(chat_id, f"شما گفتید: {text}")
+
+def main():
+    print("ربات روشن شد... (بدون نیاز به کتابخانه خارجی)")
+    last_update_id = None
+    
+    while True:
+        updates = get_updates(last_update_id)
+        
+        if updates and "result" in updates:
+            for update in updates["result"]:
+                # ذخیره آخرین ID برای اینکه پیام‌های تکراری دریافت نکنیم
+                last_update_id = update["update_id"] + 1
+                handle_update(update)
+        
+        # یک وقفه کوتاه برای جلوگیری از فشار به CPU و جلوگیری از بن شدن
+        time.sleep(2)
+
+if __name__ == "__main__":
+    main()
